@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Self-test (no GUI)
+        continue-on-error: true
+        run: .\target\release\jarvis.exe --selftest
+
+      - name: Prepare dist (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\jarvis.exe dist\JARVIS.exe -Force
+          Compress-Archive -Path dist\JARVIS.exe, README.md, LICENSE.md -DestinationPath dist\JARVIS-portable.zip -Force
+
+      - name: Install Inno Setup (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files (x86)\Inno Setup*\ISCC.exe", "C:\Program Files\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc.FullName installer\JARVIS.iss
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-windows-x64
+          path: |
+            target/release/jarvis.exe
+            dist/JARVIS-Setup-*.exe
+            dist/JARVIS-portable.zip
+          if-no-files-found: ignore

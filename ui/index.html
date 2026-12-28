@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. — by Heyxi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04080d;
+  --panel: rgba(10, 19, 29, 0.72);
+  --panel-solid: #0a131d;
+  --panel-2: rgba(15, 29, 43, 0.6);
+  --line: rgba(0, 240, 200, 0.12);
+  --line-strong: rgba(0, 240, 200, 0.4);
+  --accent: #00f0c8;
+  --accent-2: #2fd4ff;
+  --violet: #a78bfa;
+  --text: #e9f3f7;
+  --muted: #7b93a6;
+  --dim: #4f677a;
+  --danger: #ff5c7a;
+  --warn: #ffb454;
+  --radius: 20px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+.bg {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(1100px 700px at 8% -12%, rgba(0, 240, 200, 0.14), transparent 58%),
+    radial-gradient(900px 600px at 108% 112%, rgba(47, 212, 255, 0.11), transparent 60%),
+    radial-gradient(700px 500px at 50% 45%, rgba(9, 20, 31, 0.9), transparent 75%),
+    #04080d;
+}
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 240, 200, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 200, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 82%);
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, #000 0%, transparent 82%);
+}
+.noise { position: fixed; inset: 0; z-index: 0; opacity: 0.025; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.app { position: relative; z-index: 1; height: 100vh; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ── Шапка ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-logo {
+  width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+  box-shadow: 0 0 26px rgba(0, 240, 200, 0.28), 0 4px 14px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 240, 200, 0.25);
+}
+.brand-text { min-width: 0; }
+.brand-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brand h1 {
+  font-family: 'Unbounded', 'Onest', 'Segoe UI', sans-serif;
+  font-size: 19px; font-weight: 700; letter-spacing: 1.5px; line-height: 1.05;
+  background: linear-gradient(115deg, #b6fff4, var(--accent) 45%, var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.byline {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  color: #9fe9df; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid rgba(0, 240, 200, 0.28); background: rgba(0, 240, 200, 0.07);
+}
+.brand p { font-size: 11px; color: var(--muted); letter-spacing: 1.1px; text-transform: uppercase; margin-top: 3px; }
+.chips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 11px; border-radius: 999px;
+  background: rgba(8, 17, 27, 0.72);
+  border: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #3c5266; transition: 0.2s; }
+.chip.on { color: var(--text); border-color: var(--line-strong); background: rgba(0, 240, 200, 0.07); }
+.chip.on .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.chip.ai.on { border-color: rgba(167, 139, 250, 0.5); background: rgba(167, 139, 250, 0.08); }
+.chip.ai.on .dot { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+.chip.discord.on { border-color: rgba(114, 137, 218, 0.6); background: rgba(114, 137, 218, 0.08); }
+.chip.discord.on .dot { background: #7289da; box-shadow: 0 0 10px #7289da; }
+.chip.discord.wait .dot { background: var(--warn); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(8, 17, 27, 0.72); color: var(--muted); cursor: pointer;
+  display: grid; place-items: center; transition: 0.15s; font-size: 15px;
+  font-family: inherit;
+}
+.icon-btn:hover { color: var(--accent); border-color: var(--line-strong); background: rgba(0, 240, 200, 0.08); }
+.icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.icon-btn.muted { color: var(--danger); border-color: rgba(255, 92, 122, 0.4); }
+.icon-btn.small { width: 32px; height: 32px; border-radius: 10px; }
+.icon-btn.hidden { display: none; }
+.stop-btn {
+  display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 92, 122, 0.5); background: rgba(255, 92, 122, 0.1); color: var(--danger);
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  animation: glow-red 1.2s ease-in-out infinite;
+}
+.stop-btn.show { display: inline-flex; }
+.stop-btn:hover { background: var(--danger); color: #1a0509; }
+@keyframes glow-red { 0%,100% { box-shadow: 0 0 0 rgba(255,92,122,0); } 50% { box-shadow: 0 0 16px rgba(255,92,122,0.35); } }
+
+/* ── Сетка ── */
+.layout { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-columns: 296px minmax(0, 1fr) 356px; }
+.col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+.card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(13, 25, 38, 0.78), rgba(7, 14, 22, 0.78));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  min-height: 0;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, rgba(0, 240, 200, 0.06), transparent 32%, transparent 70%, rgba(47, 212, 255, 0.05));
+}
+.card > * { position: relative; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-shrink: 0; }
+.card-head h2 {
+  font-family: 'Unbounded', 'Onest', 'Segoe UI', sans-serif;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--accent);
+}
+.muted { color: var(--muted); font-size: 12px; }
+.link-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; font-family: inherit; font-weight: 600; padding: 2px 4px; border-radius: 6px; }
+.link-btn:hover { color: var(--accent); }
+
+/* ── Реактор ── */
+.reactor-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; flex-shrink: 0; padding-bottom: 18px; }
+.reactor { position: relative; width: 140px; height: 140px; margin-top: 2px; }
+.reactor .ring { position: absolute; border-radius: 50%; }
+.ring1 { inset: 0; border: 1px dashed rgba(0, 240, 200, 0.28); animation: spin 28s linear infinite; }
+.ring2 { inset: 12px; border: 2px solid transparent; border-top-color: var(--accent); border-right-color: rgba(0, 240, 200, 0.22); animation: spin 5.5s linear infinite; filter: drop-shadow(0 0 6px rgba(0, 240, 200, 0.5)); }
+.ring3 { inset: 26px; border: 1px solid rgba(0, 240, 200, 0.2); }
+.reactor .core {
+  position: absolute; inset: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(0, 240, 200, 0.34), rgba(0, 240, 200, 0.04) 72%);
+  border: 1px solid var(--line-strong);
+  color: var(--accent);
+  transition: 0.25s;
+}
+.reactor .core svg { width: 30px; height: 30px; fill: currentColor; }
+.reactor.listening .ring2 { animation-duration: 1.6s; }
+.reactor.listening .core { box-shadow: 0 0 36px rgba(0, 240, 200, 0.55); animation: pulse 1.3s ease-in-out infinite; }
+.reactor.speaking .core { background: radial-gradient(circle at 35% 30%, rgba(47, 212, 255, 0.42), rgba(47, 212, 255, 0.06) 72%); color: var(--accent-2); box-shadow: 0 0 36px rgba(47, 212, 255, 0.5); animation: pulse 0.8s ease-in-out infinite; }
+.reactor.ai .ring1 { border-color: rgba(167, 139, 250, 0.55); }
+.reactor.ai .ring2 { border-top-color: var(--violet); filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.55)); }
+.reactor.ai .core { color: var(--violet); border-color: rgba(167, 139, 250, 0.5); background: radial-gradient(circle at 35% 30%, rgba(167, 139, 250, 0.34), rgba(167, 139, 250, 0.04) 72%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.state-title { font-family: 'Unbounded', 'Onest', 'Segoe UI', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 2px; color: var(--accent); margin-top: 6px; }
+.reactor-card.ai-on .state-title { color: var(--violet); }
+.state-sub { font-size: 12.5px; color: var(--muted); min-height: 34px; line-height: 1.4; word-break: break-word; max-width: 100%; }
+.listen-actions { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
+.btn {
+  flex: 1; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--line-strong); background: rgba(0, 240, 200, 0.08); color: var(--accent);
+  transition: 0.15s; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--accent); color: #04110f; box-shadow: 0 0 18px rgba(0, 240, 200, 0.35); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn.danger { border-color: rgba(255, 92, 122, 0.45); color: var(--danger); background: rgba(255, 92, 122, 0.07); }
+.btn.danger:hover:not(:disabled) { background: var(--danger); color: #1a0509; box-shadow: 0 0 16px rgba(255, 92, 122, 0.3); }
+.btn.small { flex: none; padding: 8px 12px; font-size: 12.5px; }
+
+/* ── Система ── */
+.sys-card { overflow-y: auto; }
+.stat { margin-bottom: 10px; }
+.stat-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+.stat-top b { color: var(--text); font-family: 'JetBrains Mono', 'Consolas', monospace; font-weight: 600; }
+.bar { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.5s ease; box-shadow: 0 0 8px rgba(0, 240, 200, 0.4); }
+.bar.warn i { background: linear-gradient(90deg, var(--warn), #ff8f5c); box-shadow: 0 0 8px rgba(255, 180, 84, 0.4); }
+.bar.bad i { background: linear-gradient(90deg, var(--danger), #ff8f5c); box-shadow: 0 0 8px rgba(255, 92, 122, 0.4); }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 12.5px; }
+.kv span { color: var(--muted); }
+.kv b { font-family: 'JetBrains Mono', 'Consolas', monospace; font-weight: 500; text-align: right; word-break: break-all; }
+
+/* ── Чат ── */
+.chat-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.chat { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 9px; user-select: text; }
+.msg { display: flex; gap: 10px; align-items: flex-start; animation: fadein 0.2s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.msg .who {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.4px;
+  background: rgba(0, 240, 200, 0.1); color: var(--accent); border: 1px solid var(--line);
+}
+.msg .body { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.028); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 8px 12px; }
+.msg .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; letter-spacing: 0.7px; text-transform: uppercase; }
+.msg .text { font-size: 13.5px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; }
+.msg.user .who { background: rgba(47, 212, 255, 0.12); color: var(--accent-2); border-color: rgba(47, 212, 255, 0.3); }
+.msg.user .body { border-color: rgba(47, 212, 255, 0.16); background: rgba(47, 212, 255, 0.04); }
+.msg.jarvis .who { background: rgba(0, 240, 200, 0.12); color: var(--accent); }
+.msg.system .who, .msg.system .body { color: var(--muted); }
+.msg.system .who { font-size: 13px; }
+.msg.error .who { color: var(--danger); border-color: rgba(255, 92, 122, 0.35); background: rgba(255, 92, 122, 0.08); font-size: 13px; }
+.msg.error .body { border-color: rgba(255, 92, 122, 0.22); }
+.composer { display: flex; gap: 8px; margin-top: 12px; flex-shrink: 0; }
+.composer input {
+  flex: 1; padding: 12px 15px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(4, 11, 18, 0.85); color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.composer input:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(0, 240, 200, 0.08); }
+.composer input::placeholder { color: #566d80; }
+.send-btn {
+  width: 46px; border-radius: 14px; border: 1px solid var(--line-strong); cursor: pointer;
+  background: linear-gradient(135deg, rgba(0, 240, 200, 0.24), rgba(47, 212, 255, 0.16)); color: var(--accent);
+  display: grid; place-items: center; transition: 0.15s;
+}
+.send-btn:hover { background: var(--accent); color: #04110f; box-shadow: 0 0 18px rgba(0, 240, 200, 0.35); }
+.send-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* ── Быстрые команды ── */
+.quick-card { flex-shrink: 0; padding: 14px 16px 15px; }
+.quick-card .card-head { margin-bottom: 9px; }
+.quick { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip-btn {
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  background: rgba(15, 36, 48, 0.7); border: 1px solid rgba(0, 240, 200, 0.12);
+  color: #a9e8de; font-family: inherit; font-size: 12px; font-weight: 600;
+  transition: 0.15s;
+}
+.chip-btn:hover { background: rgba(0, 240, 200, 0.18); border-color: var(--line-strong); color: #fff; transform: translateY(-1px); }
+.chip-btn.ai { color: #c9bcff; border-color: rgba(167, 139, 250, 0.25); }
+.chip-btn.ai:hover { background: rgba(167, 139, 250, 0.2); border-color: rgba(167, 139, 250, 0.55); }
+
+/* ── Правая колонка: вкладки ── */
+.side-card { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 13px; background: rgba(4, 11, 18, 0.7); border: 1px solid var(--line); margin-bottom: 13px; flex-shrink: 0; }
+.tab {
+  flex: 1; padding: 8px 10px; border-radius: 10px; border: none; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 700; color: var(--muted); transition: 0.15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tab svg { width: 14px; height: 14px; fill: currentColor; }
+.tab:hover { color: var(--text); }
+.tab.active { background: rgba(0, 240, 200, 0.12); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(0, 240, 200, 0.25); }
+.tab-panel { flex: 1; min-height: 0; display: none; flex-direction: column; }
+.tab-panel.active { display: flex; }
+
+/* Музыка */
+.now-playing { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+.np-art {
+  width: 60px; height: 60px; border-radius: 15px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, rgba(0, 240, 200, 0.22), rgba(47, 212, 255, 0.08));
+  border: 1px solid var(--line-strong); color: var(--accent);
+  box-shadow: inset 0 0 18px rgba(0, 240, 200, 0.12);
+}
+.np-art svg { width: 26px; height: 26px; fill: currentColor; }
+.np-art.playing svg { animation: bounce 1.1s ease-in-out infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.np-info { min-width: 0; flex: 1; }
+.np-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-artist { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.progress-wrap { margin-top: 12px; flex-shrink: 0; }
+.progress { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); cursor: pointer; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 6px; box-shadow: 0 0 8px rgba(0, 240, 200, 0.45); }
+.times { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-family: 'JetBrains Mono', 'Consolas', monospace; }
+.controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-shrink: 0; }
+.ctrl {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+  background: rgba(8, 18, 28, 0.75); color: var(--muted); cursor: pointer;
+  display: grid; place-items: center; transition: 0.15s; flex-shrink: 0;
+}
+.ctrl:hover { color: var(--accent); border-color: var(--line-strong); }
+.ctrl svg { width: 16px; height: 16px; fill: currentColor; }
+.ctrl.play { width: 44px; height: 44px; background: linear-gradient(135deg, rgba(0, 240, 200, 0.26), rgba(47, 212, 255, 0.14)); color: var(--accent); border-color: var(--line-strong); }
+.ctrl.play:hover { background: var(--accent); color: #04110f; box-shadow: 0 0 18px rgba(0, 240, 200, 0.35); }
+.ctrl.active { color: var(--accent); border-color: var(--line-strong); background: rgba(0, 240, 200, 0.14); }
+.volume { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+.volume input[type=range] { width: 76px; accent-color: var(--accent); cursor: pointer; }
+.volume span { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', 'Consolas', monospace; width: 22px; text-align: right; }
+.lib-tools { display: flex; gap: 8px; margin-top: 12px; flex-shrink: 0; }
+.lib-tools input, .note-input {
+  flex: 1; min-width: 0; padding: 8px 11px; border-radius: 11px; border: 1px solid var(--line);
+  background: rgba(4, 11, 18, 0.85); color: var(--text); font-family: inherit; font-size: 12.5px; outline: none;
+}
+.lib-tools input:focus, .note-input:focus { border-color: var(--line-strong); }
+.lib-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+.lib-item { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 11px; cursor: pointer; border: 1px solid transparent; transition: 0.12s; }
+.lib-item:hover { background: rgba(0, 240, 200, 0.07); }
+.lib-item.active { background: rgba(0, 240, 200, 0.12); border-color: var(--line-strong); }
+.lib-item .li-main { flex: 1; min-width: 0; }
+.lib-item .li-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-item .li-artist { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-item .li-dur { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', 'Consolas', monospace; flex-shrink: 0; }
+.lib-empty, .notes-empty { padding: 14px 8px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+/* Заметки */
+.notes-section { display: flex; flex-direction: column; min-height: 0; flex: 1; margin-bottom: 12px; }
+.notes-section:last-child { margin-bottom: 0; }
+.notes-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; flex-shrink: 0; }
+.notes-head span { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.notes-add { display: flex; gap: 6px; flex-shrink: 0; }
+.notes-add button {
+  width: 34px; border-radius: 11px; border: 1px solid var(--line-strong); background: rgba(0, 240, 200, 0.1);
+  color: var(--accent); cursor: pointer; font-size: 17px; font-weight: 700; line-height: 1; transition: 0.15s;
+}
+.notes-add button:hover { background: var(--accent); color: #04110f; }
+.notes-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 7px; display: flex; flex-direction: column; gap: 5px; padding-right: 4px; }
+.note-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); font-size: 12.5px; line-height: 1.4; }
+.note-row .nt { flex: 1; min-width: 0; word-break: break-word; user-select: text; }
+.note-row .nx { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 14px; line-height: 1; padding: 1px 3px; border-radius: 6px; flex-shrink: 0; }
+.note-row .nx:hover { color: var(--danger); }
+.todo-row input[type=checkbox] { width: 15px; height: 15px; margin-top: 1px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.todo-row.done .nt { color: var(--muted); text-decoration: line-through; }
+
+/* ── Модалка настроек ── */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
+  background: rgba(2, 6, 10, 0.75); backdrop-filter: blur(6px);
+}
+.modal-backdrop.open { display: grid; }
+.modal { width: min(600px, calc(100vw - 40px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 22px 24px; background: rgba(9, 18, 28, 0.985); }
+.modal .card-head h2 { font-size: 12px; letter-spacing: 1.6px; }
+.engine-info { font-size: 12px; line-height: 1.55; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; }
+.engine-info .plus { color: #7ee8c8; }
+.engine-info .minus { color: #ff9aa8; }
+.engine-info b { color: var(--text); font-weight: 600; }
+.hint { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
+.hint.ok { color: #7ee8c8; }
+.hint.err { color: #ff9aa8; }
+.voice-row { display: flex; gap: 8px; align-items: center; }
+.voice-row select, .voice-row input { flex: 1; min-width: 0; }
+.voice-row .btn { flex: none; }
+.modal h3 { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin: 16px 0 10px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.modal h3:first-of-type { margin-top: 4px; border-top: none; padding-top: 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.form-row label, .folders > label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.form-row input, .form-row select, .folder-add input {
+  padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
+  background: rgba(4, 11, 18, 0.9); color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+}
+.form-row select { appearance: none; cursor: pointer; }
+.form-row input:focus, .form-row select:focus, .folder-add input:focus { border-color: var(--line-strong); }
+.check { display: flex; align-items: center; gap: 9px; font-size: 13px; margin-bottom: 9px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.folders { margin-top: 2px; }
+#foldersList { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.folder-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px; word-break: break-all; }
+.folder-item button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 15px; flex-shrink: 0; }
+.folder-add { display: flex; gap: 8px; }
+.folder-add input { flex: 1; min-width: 0; }
+.modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 0 4px; position: sticky; bottom: -22px; background: linear-gradient(180deg, rgba(9, 18, 28, 0) 0%, rgba(9, 18, 28, 0.97) 28%, rgba(9, 18, 28, 0.99) 100%); z-index: 2; }
+.modal-actions .btn { flex: none; padding: 10px 24px; }
+.about-line { font-size: 11.5px; color: var(--dim); }
+
+/* ── Скроллбары ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 240, 200, 0.22); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 200, 0.45); }
+
+/* ── Адаптивность ── */
+@media (max-width: 1260px) {
+  .layout { grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; overflow-y: auto; }
+  .col.left { grid-row: 1; }
+  .col.center { grid-row: 1; }
+  .col.right { grid-column: 1 / -1; grid-row: 2; }
+  .side-card { max-height: 460px; }
+}
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: none; }
+  .col.left, .col.center, .col.right { grid-column: auto; grid-row: auto; }
+  .chat-card { min-height: 360px; }
+  .chips { justify-content: flex-start; }
+  .topbar { flex-wrap: wrap; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 18l-8.5-6L18 6v12zM6 6v12h2V6H6z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-14 0c0-1.97.82-3.75 2.14-5.01L5.72 5.58A8.96 8.96 0 0 0 3 12a9 9 0 1 0 16.17-5.42l-1.34-1.41z"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="__LOGO_DATA__" alt="J.A.R.V.I.S.">
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1>J.A.R.V.I.S.</h1>
+          <span class="byline">by Heyxi</span>
+        </div>
+        <p>Голосовой ассистент</p>
+      </div>
+    </div>
+    <div class="chips">
+      <div class="chip" id="chipMic"><span class="dot"></span><span id="chipMicText">Микрофон выкл</span></div>
+      <div class="chip ai" id="chipAi"><span class="dot"></span><span id="chipAiText">ИИ выкл</span></div>
+      <div class="chip discord" id="chipDiscord" title="Discord Rich Presence: включите в настройках"><span class="dot"></span><span id="chipDiscordText">Discord: выкл</span></div>
+      <button class="stop-btn" id="stopSpeakBtn" title="Остановить озвучку">■ Замолчать</button>
+      <button class="icon-btn" id="hideBtn" title="Свернуть в трей (J.A.R.V.I.S. продолжит слушать)"><svg><use href="#i-hide"/></svg></button>
+      <button class="icon-btn" id="voiceBtn" title="Озвучка ответов"><svg><use href="#i-speaker" id="voiceIcon"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" title="Настройки"><svg><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Левая колонка -->
+    <section class="col left">
+      <div class="card reactor-card" id="reactorCard">
+        <div class="reactor" id="reactor">
+          <div class="ring ring1"></div>
+          <div class="ring ring2"></div>
+          <div class="ring ring3"></div>
+          <div class="core"><svg><use href="#i-mic"/></svg></div>
+        </div>
+        <div class="state-title" id="stateTitle">ОЖИДАНИЕ</div>
+        <div class="state-sub" id="statusLine">Нажмите «Запустить» или введите команду ниже</div>
+        <div class="listen-actions">
+          <button class="btn primary" id="startBtn">Запустить</button>
+          <button class="btn danger" id="stopBtn">Остановить</button>
+        </div>
+      </div>
+
+      <div class="card sys-card" style="flex:1">
+        <div class="card-head"><h2>Система</h2><span class="muted" id="hostName">—</span></div>
+        <div class="stat">
+          <div class="stat-top"><span>Процессор</span><b id="cpuVal">--%</b></div>
+          <div class="bar" id="cpuBarWrap"><i id="cpuBar"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Оперативная память</span><b id="ramVal">--%</b></div>
+          <div class="bar" id="ramBarWrap"><i id="ramBar"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Диск</span><b id="diskVal">--%</b></div>
+          <div class="bar" id="diskBarWrap"><i id="diskBar"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Батарея</span><b id="batVal">Н/Д</b></div>
+          <div class="bar" id="batBarWrap"><i id="batBar"></i></div>
+        </div>
+        <div class="kv"><span>IP-адрес</span><b id="ipVal">—</b></div>
+        <div class="kv"><span>Пользователь</span><b id="userVal">—</b></div>
+      </div>
+    </section>
+
+    <!-- Центральная колонка -->
+    <section class="col center">
+      <div class="card chat-card">
+        <div class="card-head">
+          <h2>Диалог</h2>
+          <button class="link-btn" id="clearBtn">Очистить</button>
+        </div>
+        <div class="chat" id="chat"></div>
+        <form class="composer" id="composer">
+          <input id="cmdInput" autocomplete="off" spellcheck="false" placeholder="Введите команду, например: погода в Москве">
+          <button type="submit" class="send-btn" title="Отправить"><svg><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+
+      <div class="card quick-card">
+        <div class="card-head"><h2>Быстрые команды</h2></div>
+        <div class="quick" id="quick"></div>
+      </div>
+    </section>
+
+    <!-- Правая колонка -->
+    <section class="col right">
+      <div class="card side-card">
+        <div class="tabs">
+          <button class="tab active" id="tabMusic"><svg><use href="#i-music"/></svg> Музыка</button>
+          <button class="tab" id="tabNotes"><svg><use href="#i-notes"/></svg> Заметки</button>
+        </div>
+
+        <div class="tab-panel active" id="panelMusic">
+          <div class="card-head" style="margin-bottom:10px"><h2>Сейчас играет</h2><span class="muted" id="libCount">0 треков</span></div>
+          <div class="now-playing">
+            <div class="np-art" id="npArt"><svg><use href="#i-music"/></svg></div>
+            <div class="np-info">
+              <div class="np-title" id="npTitle">Ничего не играет</div>
+              <div class="np-artist" id="npArtist">Выберите трек из библиотеки</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress" id="progress"><i id="progressFill"></i></div>
+            <div class="times"><span id="posTime">0:00</span><span id="durTime">0:00</span></div>
+          </div>
+          <div class="controls">
+            <button class="ctrl" id="shuffleBtn" title="Перемешивание"><svg><use href="#i-shuffle"/></svg></button>
+            <button class="ctrl" id="prevBtn" title="Предыдущий трек"><svg><use href="#i-prev"/></svg></button>
+            <button class="ctrl play" id="playBtn" title="Играть / Пауза"><svg><use href="#i-play" id="playIcon"/></svg></button>
+            <button class="ctrl" id="nextBtn" title="Следующий трек"><svg><use href="#i-next"/></svg></button>
+            <div class="volume" title="Громкость плеера">
+              <span>🔈</span>
+              <input type="range" id="volume" min="0" max="100" value="70">
+              <span id="volVal">70</span>
+            </div>
+          </div>
+          <div class="lib-tools">
+            <input id="libSearch" placeholder="Поиск по библиотеке...">
+            <button class="icon-btn small" id="rescanBtn" title="Обновить библиотеку"><svg><use href="#i-refresh"/></svg></button>
+          </div>
+          <div class="lib-list" id="libList"></div>
+        </div>
+
+        <div class="tab-panel" id="panelNotes">
+          <div class="notes-section">
+            <div class="notes-head"><span>Заметки</span><button class="link-btn" id="clearNotesBtn">Очистить</button></div>
+            <div class="notes-add">
+              <input class="note-input" id="noteInput" placeholder="Новая заметка...">
+              <button id="addNoteBtn" title="Добавить заметку">+</button>
+            </div>
+            <div class="notes-list" id="notesList"></div>
+          </div>
+          <div class="notes-section">
+            <div class="notes-head"><span>Список дел</span><button class="link-btn" id="clearTodosBtn">Очистить</button></div>
+            <div class="notes-add">
+              <input class="note-input" id="todoInput" placeholder="Что сделать?">
+              <button id="addTodoBtn" title="Добавить дело">+</button>
+            </div>
+            <div class="notes-list" id="todosList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Настройки -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal card">
+    <div class="card-head">
+      <h2>Настройки</h2>
+      <button class="icon-btn small" id="closeSettings" title="Закрыть">✕</button>
+    </div>
+
+    <h3>Основное</h3>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="setCity">Город для погоды</label>
+        <input id="setCity" placeholder="Балашов">
+      </div>
+      <div class="form-row">
+        <label for="setVoiceEngine">Голос озвучки</label>
+        <select id="setVoiceEngine">
+          <option value="auto">Авто (Edge → SAPI → Google)</option>
+          <option value="edge">Edge Neural — онлайн, бесплатно</option>
+          <option value="piper">Piper — офлайн, нейросеть</option>
+          <option value="sapi">Windows SAPI — офлайн</option>
+          <option value="gtts">Google TTS — онлайн</option>
+          <option value="elevenlabs">ElevenLabs — свой API-ключ</option>
+        </select>
+      </div>
+    </div>
+    <div class="engine-info" id="engineInfo"></div>
+
+    <div class="form-row" id="rowEdgeVoice" style="display:none">
+      <label for="setEdgeVoice">Голос Edge Neural</label>
+      <select id="setEdgeVoice">
+        <option value="ru-RU-DmitryNeural">Dmitry — мужской (рекомендуется)</option>
+        <option value="ru-RU-SvetlanaNeural">Svetlana — женский</option>
+      </select>
+    </div>
+
+    <div class="form-row" id="rowPiperVoice" style="display:none">
+      <label for="setPiperVoice">Голос Piper (офлайн, ~60 МБ на голос)</label>
+      <div class="voice-row">
+        <select id="setPiperVoice">
+          <option value="ru_RU-dmitri-medium">Dmitri — мужской</option>
+          <option value="ru_RU-ruslan-medium">Ruslan — мужской</option>
+          <option value="ru_RU-denis-medium">Denis — мужской</option>
+          <option value="ru_RU-irina-medium">Irina — женский</option>
+        </select>
+        <button class="btn small primary" id="piperDownloadBtn" type="button">Скачать голос</button>
+      </div>
+      <div class="hint" id="piperStatus">Движок Piper (~21 МБ) и выбранный голос скачаются автоматически при первом ответе.</div>
+    </div>
+
+    <div id="rowEleven" style="display:none">
+      <div class="form-row">
+        <label for="setElevenKey">API-ключ ElevenLabs <span class="muted">— elevenlabs.io → Profile → API Keys</span></label>
+        <input id="setElevenKey" type="password" autocomplete="off" placeholder="xi-api-key...">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="setElevenModel">Модель</label>
+          <select id="setElevenModel">
+            <option value="eleven_flash_v2_5">Flash v2.5 — 20 000 символов/мес на Free</option>
+            <option value="eleven_turbo_v2_5">Turbo v2.5 — 20 000 символов/мес на Free</option>
+            <option value="eleven_multilingual_v2">Multilingual v2 — 10 000 символов/мес на Free</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setElevenVoice">Voice ID</label>
+          <input id="setElevenVoice" placeholder="например, JBFqnCBsd6RMkjVDRZzb">
+        </div>
+      </div>
+      <div class="voice-row" style="margin-bottom:10px">
+        <button class="btn small" id="elevenLoadBtn" type="button">Проверить ключ и загрузить голоса</button>
+      </div>
+      <div class="form-row" id="rowElevenVoices" style="display:none">
+        <label for="setElevenVoices">Голоса вашего аккаунта</label>
+        <select id="setElevenVoices"></select>
+      </div>
+      <div class="hint" id="elevenStatus">Без ключа движок недоступен — используется резервный голос.</div>
+    </div>
+
+    <div class="form-row" id="rowRate">
+      <label for="setRate">Скорость речи SAPI: <span id="rateVal">0.95</span></label>
+      <input type="range" id="setRate" min="0.7" max="1.3" step="0.05" value="0.95" style="padding:0;border:none;background:transparent;accent-color:var(--accent)">
+    </div>
+    <label class="check"><input type="checkbox" id="setVoice"> Озвучивать ответы голосом</label>
+    <label class="check"><input type="checkbox" id="setAuto"> Автоматически включать прослушивание при запуске</label>
+    <label class="check"><input type="checkbox" id="setTray"> Сворачивать в трей при закрытии окна (выход — через меню трея)</label>
+    <label class="check"><input type="checkbox" id="setAutostart"> Запускать J.A.R.V.I.S. при входе в Windows</label>
+
+    <h3>Нейросеть (ИИ-режим)</h3>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="setAiProvider">Провайдер</label>
+        <select id="setAiProvider">
+          <option value="pollinations">Pollinations (онлайн, бесплатно)</option>
+          <option value="ollama">Ollama (локально)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="setOllamaModel">Модель Ollama</label>
+        <input id="setOllamaModel" placeholder="llama3.1">
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="setOllamaUrl">Адрес Ollama</label>
+      <input id="setOllamaUrl" placeholder="http://localhost:11434">
+    </div>
+
+    <h3>Discord</h3>
+    <div class="form-row">
+      <label for="setDiscord">Client ID для Rich Presence <span class="muted">— пусто = выключено</span></label>
+      <input id="setDiscord" placeholder="например, 123456789012345678">
+    </div>
+
+    <h3>Музыка</h3>
+    <div class="folders">
+      <div id="foldersList"></div>
+      <div class="folder-add">
+        <input id="newFolder" placeholder="C:\Users\...\Music">
+        <button class="btn small primary" id="addFolderBtn">Добавить</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <span class="about-line">J.A.R.V.I.S. v2.0.0 · by Heyxi · MIT</span>
+      <button class="btn primary" id="saveSettings">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const S = {
+  active: false, ai_mode: false, listening: false, speaking: false,
+  voice_enabled: true, ai_busy: false,
+  config: {
+    city: '', music_folders: [], discord_client_id: '', auto_start_listening: false,
+    voice_enabled: true, minimize_to_tray: true, autostart: false,
+    voice_engine: 'auto', speech_rate: 0.95,
+    edge_voice: 'ru-RU-DmitryNeural', piper_voice: 'ru_RU-dmitri-medium',
+    elevenlabs_api_key: '', elevenlabs_voice_id: '', elevenlabs_model: 'eleven_flash_v2_5',
+    ai_provider: 'pollinations', ollama_url: 'http://localhost:11434', ollama_model: 'llama3.1'
+  },
+  music: {}, library: [], notes: { notes: [], todos: [] },
+  scanning: false, discord: 'disabled', statusText: ''
+};
+
+const $ = (id) => document.getElementById(id);
+
+// ── Мост Rust ↔ JS ──
+let ipcSeq = 0;
+const pending = new Map();
+function invoke(cmd, args = {}) {
+  return new Promise((resolve) => {
+    const id = ++ipcSeq;
+    pending.set(id, resolve);
+    try {
+      window.ipc.postMessage(JSON.stringify({ id, cmd, args }));
+    } catch (e) {
+      pending.delete(id);
+      resolve({ ok: false, error: String(e) });
+    }
+  });
+}
+window.__jarvisReply = function (id, json) {
+  const cb = pending.get(id);
+  if (!cb) return;
+  pending.delete(id);
+  let data = null;
+  try { data = JSON.parse(json); } catch (e) { data = null; }
+  cb(data);
+};
+window.__jarvisEvent = function (json) {
+  let ev;
+  try { ev = JSON.parse(json); } catch (e) { return; }
+  handleEvent(ev);
+};
+
+// ── Утилиты ──
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+function clampPct(v) { return Math.max(0, Math.min(100, Number(v) || 0)); }
+function pluralTracks(n) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return 'трек';
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return 'трека';
+  return 'треков';
+}
+
+// ── Лог ──
+const SENDER_LABEL = { user: 'Вы', jarvis: 'J.A.R.V.I.S.', system: 'Система', error: 'Ошибка' };
+function addLog(sender, text) {
+  if (!text) return;
+  const chat = $('chat');
+  const entry = document.createElement('div');
+  entry.className = 'msg ' + (sender || 'system');
+  const who = document.createElement('div');
+  who.className = 'who';
+  who.textContent = sender === 'system' ? 'i' : sender === 'error' ? '!' : sender === 'user' ? 'ВЫ' : 'J';
+  const body = document.createElement('div');
+  body.className = 'body';
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const name = document.createElement('span');
+  name.textContent = SENDER_LABEL[sender] || 'J.A.R.V.I.S.';
+  const time = document.createElement('span');
+  time.textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  meta.appendChild(name); meta.appendChild(time);
+  const txt = document.createElement('div');
+  txt.className = 'text';
+  txt.textContent = text;
+  body.appendChild(meta); body.appendChild(txt);
+  entry.appendChild(who); entry.appendChild(body);
+  chat.appendChild(entry);
+  while (chat.children.length > 300) chat.removeChild(chat.firstChild);
+  chat.scrollTop = chat.scrollHeight;
+}
+$('clearBtn').onclick = () => {
+  $('chat').innerHTML = '';
+  addLog('system', 'Журнал очищен.');
+};
+
+// ── Состояние ──
+function renderState() {
+  const reactor = $('reactor');
+  reactor.classList.toggle('listening', S.listening && !S.speaking);
+  reactor.classList.toggle('speaking', S.speaking);
+  reactor.classList.toggle('ai', S.ai_mode && !S.speaking);
+  $('reactorCard').classList.toggle('ai-on', S.ai_mode);
+
+  let title = 'ОЖИДАНИЕ';
+  if (S.speaking) title = 'ГОВОРИТ';
+  else if (S.ai_busy) title = 'ДУМАЕТ';
+  else if (S.listening) title = 'СЛУШАЕТ';
+  else if (S.active) title = 'АКТИВЕН';
+  $('stateTitle').textContent = title;
+
+  $('chipMic').classList.toggle('on', S.listening);
+  $('chipMicText').textContent = S.listening ? 'Микрофон активен' : 'Микрофон выкл';
+  $('chipAi').classList.toggle('on', S.ai_mode);
+  $('chipAiText').textContent = S.ai_mode ? 'ИИ-режим' : 'ИИ выкл';
+
+  const voiceBtn = $('voiceBtn');
+  voiceBtn.classList.toggle('muted', !S.voice_enabled);
+  $('voiceIcon').setAttribute('href', S.voice_enabled ? '#i-speaker' : '#i-mute');
+  voiceBtn.title = S.voice_enabled ? 'Озвучка включена (нажмите, чтобы выключить)' : 'Озвучка выключена (нажмите, чтобы включить)';
+
+  $('stopSpeakBtn').classList.toggle('show', S.speaking);
+  $('startBtn').disabled = S.listening;
+  $('stopBtn').disabled = !S.listening;
+  renderDiscordChip();
+}
+
+function renderDiscordChip() {
+  const chip = $('chipDiscord');
+  chip.classList.toggle('on', S.discord === 'connected');
+  chip.classList.toggle('wait', S.discord === 'waiting');
+  $('chipDiscordText').textContent =
+    S.discord === 'connected' ? 'Discord: подключён' :
+    S.discord === 'waiting' ? 'Discord: ожидание' : 'Discord: выкл';
+}
+
+function setStatus(text) {
+  S.statusText = text || '';
+  $('statusLine').textContent = S.statusText;
+}
+
+// ── Система ──
+function setBar(barId, wrapId, value) {
+  const pct = clampPct(value);
+  $(barId).style.width = pct + '%';
+  const wrap = $(wrapId);
+  wrap.classList.toggle('warn', pct >= 70 && pct < 90);
+  wrap.classList.toggle('bad', pct >= 90);
+}
+function renderSystem(d) {
+  $('cpuVal').textContent = Math.round(d.cpu || 0) + '%';
+  setBar('cpuBar', 'cpuBarWrap', d.cpu);
+  $('ramVal').textContent = Math.round(d.ram || 0) + '%';
+  setBar('ramBar', 'ramBarWrap', d.ram);
+  $('diskVal').textContent = Math.round(d.disk || 0) + '%';
+  setBar('diskBar', 'diskBarWrap', d.disk);
+  if (d.battery === null || d.battery === undefined) {
+    $('batVal').textContent = 'Н/Д';
+    setBar('batBar', 'batBarWrap', 0);
+  } else {
+    $('batVal').textContent = Math.round(d.battery) + '%';
+    setBar('batBar', 'batBarWrap', d.battery);
+  }
+  $('ipVal').textContent = d.ip || '—';
+  $('userVal').textContent = d.user || '—';
+  $('hostName').textContent = d.host || '—';
+}
+
+// ── Музыка ──
+let volumeDragging = false;
+function renderMusic() {
+  const m = S.music || {};
+  const has = !!m.has_track;
+  $('npTitle').textContent = has ? (m.title || 'Без названия') : 'Ничего не играет';
+  $('npArtist').textContent = has ? (m.artist || 'Неизвестный исполнитель') : 'Выберите трек из библиотеки';
+  $('npArt').classList.toggle('playing', !!(has && m.playing));
+  $('playIcon').setAttribute('href', (has && m.playing) ? '#i-pause' : '#i-play');
+  $('playBtn').title = (has && m.playing) ? 'Пауза' : 'Играть';
+
+  const dur = Number(m.duration) || 0;
+  const pos = Number(m.position) || 0;
+  $('progressFill').style.width = (dur > 0 ? clampPct(pos / dur * 100) : 0) + '%';
+  $('posTime').textContent = fmtTime(pos);
+  $('durTime').textContent = fmtTime(dur);
+
+  $('shuffleBtn').classList.toggle('active', !!m.shuffle);
+  if (!volumeDragging) {
+    const v = (m.volume === undefined ? 70 : m.volume);
+    $('volume').value = v;
+    $('volVal').textContent = v;
+  }
+  const libLen = S.library.length || m.library_len || 0;
+  $('libCount').textContent = libLen + ' ' + pluralTracks(libLen) + (S.scanning ? ' · сканирование…' : '');
+
+  document.querySelectorAll('.lib-item').forEach((el) => {
+    el.classList.toggle('active', has && Number(el.dataset.i) === Number(m.index));
+  });
+}
+
+function renderLibrary() {
+  const list = $('libList');
+  const query = ($('libSearch').value || '').trim().toLowerCase();
+  const words = query.split(/\s+/).filter(Boolean);
+  const items = [];
+  for (const t of S.library) {
+    const hay = ((t.title || '') + ' ' + (t.artist || '')).toLowerCase();
+    if (words.every((w) => hay.includes(w))) items.push(t);
+    if (items.length >= 300) break;
+  }
+  list.innerHTML = '';
+  if (S.library.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'lib-empty';
+    empty.textContent = 'Библиотека пуста. Добавьте папки с музыкой в настройках (шестерёнка справа вверху).';
+    list.appendChild(empty);
+  } else if (items.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'lib-empty';
+    empty.textContent = 'Ничего не найдено.';
+    list.appendChild(empty);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const t of items) {
+      const row = document.createElement('div');
+      row.className = 'lib-item';
+      row.dataset.i = t.i;
+      const main = document.createElement('div');
+      main.className = 'li-main';
+      const title = document.createElement('div');
+      title.className = 'li-title';
+      title.textContent = t.title || 'Без названия';
+      const artist = document.createElement('div');
+      artist.className = 'li-artist';
+      artist.textContent = t.artist || 'Неизвестный исполнитель';
+      main.appendChild(title); main.appendChild(artist);
+      const dur = document.createElement('div');
+      dur.className = 'li-dur';
+      dur.textContent = fmtTime(t.duration);
+      row.appendChild(main); row.appendChild(dur);
+      row.onclick = () => { invoke('music_play', { index: t.i }); };
+      frag.appendChild(row);
+    }
+    list.appendChild(frag);
+  }
+  const libLen = S.library.length;
+  $('libCount').textContent = libLen + ' ' + pluralTracks(libLen) + (S.scanning ? ' · сканирование…' : '');
+  const m = S.music || {};
+  document.querySelectorAll('.lib-item').forEach((el) => {
+    el.classList.toggle('active', !!m.has_track && Number(el.dataset.i) === Number(m.index));
+  });
+}
+
+$('libSearch').addEventListener('input', renderLibrary);
+$('rescanBtn').onclick = () => invoke('music_rescan');
+$('playBtn').onclick = () => {
+  if (S.music && S.music.has_track) invoke('music_toggle');
+  else invoke('music_resume');
+};
+$('nextBtn').onclick = () => invoke('music_next');
+$('prevBtn').onclick = () => invoke('music_prev');
+$('shuffleBtn').onclick = () => invoke('music_shuffle', { enabled: !(S.music && S.music.shuffle) });
+$('volume').addEventListener('pointerdown', () => { volumeDragging = true; });
+$('volume').addEventListener('input', () => { $('volVal').textContent = $('volume').value; });
+$('volume').addEventListener('change', () => {
+  volumeDragging = false;
+  invoke('music_volume', { volume: Number($('volume').value) });
+});
+$('progress').addEventListener('click', (e) => {
+  const m = S.music || {};
+  if (!m.has_track || !(m.duration > 0)) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  invoke('music_seek', { seconds: ratio * m.duration });
+});
+
+// ── Заметки и список дел ──
+function renderNotes() {
+  const notes = (S.notes && S.notes.notes) || [];
+  const todos = (S.notes && S.notes.todos) || [];
+  const nl = $('notesList');
+  nl.innerHTML = '';
+  if (notes.length === 0) {
+    const d = document.createElement('div');
+    d.className = 'notes-empty';
+    d.textContent = 'Заметок пока нет. Скажите «запиши в заметки…» или добавьте здесь.';
+    nl.appendChild(d);
+  } else {
+    for (const n of notes.slice().reverse()) {
+      const row = document.createElement('div');
+      row.className = 'note-row';
+      const t = document.createElement('div');
+      t.className = 'nt';
+      t.textContent = n.text;
+      const x = document.createElement('button');
+      x.className = 'nx';
+      x.title = 'Удалить';
+      x.textContent = '✕';
+      x.onclick = async () => {
+        const res = await invoke('notes_delete', { kind: 'note', id: n.id });
+        if (res && res.ok) { S.notes = res.notes || S.notes; renderNotes(); }
+      };
+      row.appendChild(t); row.appendChild(x);
+      nl.appendChild(row);
+    }
+  }
+  const tl = $('todosList');
+  tl.innerHTML = '';
+  if (todos.length === 0) {
+    const d = document.createElement('div');
+    d.className = 'notes-empty';
+    d.textContent = 'Список дел пуст. Скажите «добавь в список…» или добавьте здесь.';
+    tl.appendChild(d);
+  } else {
+    for (const td of todos) {
+      const row = document.createElement('div');
+      row.className = 'note-row todo-row' + (td.done ? ' done' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!td.done;
+      cb.onchange = async () => {
+        const res = await invoke('todo_toggle', { id: td.id });
+        if (res && res.ok) { S.notes = res.notes || S.notes; renderNotes(); }
+      };
+      const t = document.createElement('div');
+      t.className = 'nt';
+      t.textContent = td.text;
+      const x = document.createElement('button');
+      x.className = 'nx';
+      x.title = 'Удалить';
+      x.textContent = '✕';
+      x.onclick = async () => {
+        const res = await invoke('notes_delete', { kind: 'todo', id: td.id });
+        if (res && res.ok) { S.notes = res.notes || S.notes; renderNotes(); }
+      };
+      row.appendChild(cb); row.appendChild(t); row.appendChild(x);
+      tl.appendChild(row);
+    }
+  }
+}
+async function addNoteFromInput(kind) {
+  const input = kind === 'todo' ? $('todoInput') : $('noteInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const res = await invoke('notes_add', { kind, text });
+  if (res && res.ok) {
+    input.value = '';
+    S.notes = res.notes || S.notes;
+    renderNotes();
+  }
+}
+$('addNoteBtn').onclick = () => addNoteFromInput('note');
+$('addTodoBtn').onclick = () => addNoteFromInput('todo');
+$('noteInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNoteFromInput('note'); } });
+$('todoInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNoteFromInput('todo'); } });
+$('clearNotesBtn').onclick = async () => {
+  const res = await invoke('notes_clear', { kind: 'note' });
+  if (res && res.ok) { S.notes = res.notes || S.notes; renderNotes(); }
+};
+$('clearTodosBtn').onclick = async () => {
+  const res = await invoke('notes_clear', { kind: 'todo' });
+  if (res && res.ok) { S.notes = res.notes || S.notes; renderNotes(); }
+};
+
+// ── Вкладки ──
+function switchTab(name) {
+  $('tabMusic').classList.toggle('active', name === 'music');
+  $('tabNotes').classList.toggle('active', name === 'notes');
+  $('panelMusic').classList.toggle('active', name === 'music');
+  $('panelNotes').classList.toggle('active', name === 'notes');
+}
+$('tabMusic').onclick = () => switchTab('music');
+$('tabNotes').onclick = () => switchTab('notes');
+
+// ── Быстрые команды ──
+const QUICK = [
+  ['Громче', 'громче'], ['Тише', 'тише'], ['Погода', 'погода'], ['Новости', 'новости'],
+  ['Скриншот', 'скриншот'], ['Блокнот', 'открой блокнот'], ['YouTube', 'открой ютуб'],
+  ['ВК', 'открой вк'], ['ИИ вкл', 'включи ии', 'ai'], ['ИИ выкл', 'выключи ии', 'ai'],
+  ['Курс USD', 'курс доллара'], ['Таймер 10с', 'таймер на 10 секунд'], ['Цитата', 'цитата'],
+  ['Шутка', 'расскажи шутку'], ['Что играет', 'что играет'], ['Пауза', 'пауза'],
+  ['Следующий трек', 'следующий трек'], ['Доброе утро', 'доброе утро'], ['Режим работы', 'режим работы']
+];
+function renderQuick() {
+  const box = $('quick');
+  box.innerHTML = '';
+  for (const [label, cmd, cls] of QUICK) {
+    const b = document.createElement('button');
+    b.className = 'chip-btn' + (cls ? ' ' + cls : '');
+    b.textContent = label;
+    b.onclick = () => sendCommand(cmd);
+    box.appendChild(b);
+  }
+}
+function sendCommand(text) {
+  const t = (text || '').trim();
+  if (!t) return;
+  invoke('execute', { text: t });
+}
+$('composer').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('cmdInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  sendCommand(text);
+});
+
+// ── Настройки ──
+const ENGINE_INFO = {
+  auto: '<b>Авто</b> — лучший доступный голос по цепочке: Edge Neural (онлайн) → Windows SAPI Pavel (офлайн) → Google TTS.<br><span class="plus">+</span> Работает у всех, ничего настраивать не нужно; при пропаже интернета голос не пропадёт.<br><span class="minus">−</span> Для лучшего качества (Edge) нужен интернет.',
+  edge: '<b>Edge Neural</b> — нейроголоса Microsoft (как «Прочитать вслух» в браузере Edge).<br><span class="plus">+</span> Бесплатно, без ключа и регистрации; очень естественный русский мужской голос Dmitry.<br><span class="minus">−</span> Нужен интернет; неофициальный сервис Microsoft (может измениться) — при сбое автоматически включается SAPI.',
+  piper: '<b>Piper</b> — нейросетевой синтез, работающий локально на процессоре.<br><span class="plus">+</span> Бесплатно, полностью офлайн, приватно (голос не уходит в сеть), быстрый синтез.<br><span class="minus">−</span> Движок (~21 МБ) и голос (~60 МБ) скачиваются один раз; звучит чуть менее выразительно, чем Edge.',
+  sapi: '<b>Windows SAPI</b> — встроенный голос Microsoft Pavel.<br><span class="plus">+</span> Всегда доступен, офлайн, мгновенный запуск, не требует загрузок.<br><span class="minus">−</span> Звучит более роботизированно и «старо»; скорость регулируется ползунком ниже.',
+  gtts: '<b>Google TTS</b> — тот же голос, что был в оригинальном J.A.R.V.I.S.<br><span class="plus">+</span> Не требует ключей, стабильное качество.<br><span class="minus">−</span> Нужен интернет; неофициальный сервис Google; голос женский.',
+  elevenlabs: '<b>ElevenLabs</b> — самый человечный голос.<br><span class="plus">+</span> Максимально живая интонация; свой API-ключ бесплатно (Free: 10 000 символов/мес на v4/Multilingual v2 или 20 000 на Flash/Turbo).<br><span class="minus">−</span> Нужен ключ с elevenlabs.io; голоса из Voice Library на Free через API недоступны (нужен платный план); при 401/429/лимите — авто-переход на SAPI.'
+};
+
+function updateEngineFields() {
+  const eng = $('setVoiceEngine').value;
+  $('engineInfo').innerHTML = ENGINE_INFO[eng] || '';
+  $('rowEdgeVoice').style.display = (eng === 'edge' || eng === 'auto') ? '' : 'none';
+  $('rowPiperVoice').style.display = (eng === 'piper') ? '' : 'none';
+  $('rowEleven').style.display = (eng === 'elevenlabs') ? '' : 'none';
+  $('rowRate').style.display = (eng === 'sapi') ? '' : 'none';
+}
+$('setVoiceEngine').addEventListener('change', updateEngineFields);
+$('piperDownloadBtn').onclick = async () => {
+  const voice = $('setPiperVoice').value;
+  const st = $('piperStatus');
+  st.className = 'hint';
+  st.textContent = 'Скачиваю движок и голос Piper… Это может занять пару минут.';
+  const res = await invoke('piper_prepare', { voice });
+  if (res && res.ok) {
+    st.className = 'hint ok';
+    st.textContent = 'Готово! Голос Piper загружен и будет использоваться.';
+  } else {
+    st.className = 'hint err';
+    st.textContent = 'Ошибка загрузки: ' + ((res && res.error) || 'нет сети');
+  }
+};
+$('elevenLoadBtn').onclick = async () => {
+  const key = $('setElevenKey').value.trim();
+  const st = $('elevenStatus');
+  if (!key) {
+    st.className = 'hint err';
+    st.textContent = 'Сначала вставьте API-ключ ElevenLabs.';
+    return;
+  }
+  st.className = 'hint';
+  st.textContent = 'Проверяю ключ…';
+  const res = await invoke('eleven_voices', { api_key: key });
+  if (res && res.ok) {
+    const sel = $('setElevenVoices');
+    sel.innerHTML = '';
+    for (const v of (res.voices || [])) {
+      const o = document.createElement('option');
+      o.value = v.id;
+      o.textContent = v.name + ' — ' + v.id;
+      sel.appendChild(o);
+    }
+    if ((res.voices || []).length === 0) {
+      st.className = 'hint err';
+      st.textContent = 'Ключ верный, но голосов в аккаунте нет — вставьте Voice ID вручную.';
+    } else {
+      $('rowElevenVoices').style.display = '';
+      st.className = 'hint ok';
+      st.textContent = 'Ключ верный. Выберите голос из списка или вставьте Voice ID вручную.';
+      if (!$('setElevenVoice').value.trim()) $('setElevenVoice').value = res.voices[0].id;
+    }
+  } else {
+    st.className = 'hint err';
+    st.textContent = 'Ошибка: ' + ((res && res.error) || 'не удалось проверить ключ');
+  }
+};
+$('setElevenVoices').addEventListener('change', () => { $('setElevenVoice').value = $('setElevenVoices').value; });
+
+function openSettings() {
+  const c = S.config || {};
+  $('setCity').value = c.city || '';
+  $('setVoiceEngine').value = c.voice_engine || 'auto';
+  $('setEdgeVoice').value = c.edge_voice || 'ru-RU-DmitryNeural';
+  $('setPiperVoice').value = c.piper_voice || 'ru_RU-dmitri-medium';
+  $('setElevenKey').value = c.elevenlabs_api_key || '';
+  $('setElevenVoice').value = c.elevenlabs_voice_id || '';
+  $('setElevenModel').value = c.elevenlabs_model || 'eleven_flash_v2_5';
+  $('piperStatus').className = 'hint';
+  $('piperStatus').textContent = 'Движок Piper (~21 МБ) и выбранный голос скачаются автоматически при первом ответе.';
+  $('elevenStatus').className = 'hint';
+  $('elevenStatus').textContent = 'Без ключа движок недоступен — используется резервный голос.';
+  $('rowElevenVoices').style.display = 'none';
+  updateEngineFields();
+  const rate = Number(c.speech_rate) || 0.95;
+  $('setRate').value = rate;
+  $('rateVal').textContent = rate.toFixed(2);
+  $('setVoice').checked = !!c.voice_enabled;
+  $('setAuto').checked = !!c.auto_start_listening;
+  $('setTray').checked = c.minimize_to_tray !== false;
+  $('setAutostart').checked = !!c.autostart;
+  $('setAiProvider').value = c.ai_provider || 'pollinations';
+  $('setOllamaUrl').value = c.ollama_url || 'http://localhost:11434';
+  $('setOllamaModel').value = c.ollama_model || 'llama3.1';
+  $('setDiscord').value = c.discord_client_id || '';
+  renderFolders();
+  $('settingsModal').classList.add('open');
+}
+function closeSettings() {
+  $('settingsModal').classList.remove('open');
+}
+function renderFolders() {
+  const box = $('foldersList');
+  box.innerHTML = '';
+  const folders = (S.config && S.config.music_folders) || [];
+  if (folders.length === 0) {
+    const d = document.createElement('div');
+    d.className = 'muted';
+    d.textContent = 'Папки не добавлены.';
+    box.appendChild(d);
+    return;
+  }
+  for (const f of folders) {
+    const row = document.createElement('div');
+    row.className = 'folder-item';
+    const label = document.createElement('span');
+    label.textContent = f;
+    const btn = document.createElement('button');
+    btn.title = 'Убрать папку';
+    btn.textContent = '✕';
+    btn.onclick = async () => {
+      const res = await invoke('music_remove_folder', { path: f });
+      if (res && res.ok) { S.config = res.config || S.config; renderFolders(); }
+    };
+    row.appendChild(label); row.appendChild(btn);
+    box.appendChild(row);
+  }
+}
+$('settingsBtn').onclick = openSettings;
+$('closeSettings').onclick = closeSettings;
+$('settingsModal').addEventListener('click', (e) => {
+  if (e.target === $('settingsModal')) closeSettings();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSettings();
+});
+$('setRate').addEventListener('input', () => { $('rateVal').textContent = Number($('setRate').value).toFixed(2); });
+$('addFolderBtn').onclick = async () => {
+  const input = $('newFolder');
+  const path = input.value.trim();
+  if (!path) return;
+  const res = await invoke('music_add_folder', { path });
+  if (res && res.ok) {
+    input.value = '';
+    S.config = res.config || S.config;
+    renderFolders();
+    addLog('system', 'Папка добавлена, библиотека обновляется…');
+  } else {
+    addLog('error', 'Не удалось добавить папку: ' + ((res && res.error) || 'не найдена'));
+  }
+};
+$('newFolder').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); $('addFolderBtn').click(); }
+});
+$('saveSettings').onclick = async () => {
+  const payload = {
+    city: $('setCity').value.trim(),
+    voice_engine: $('setVoiceEngine').value,
+    speech_rate: Number($('setRate').value),
+    edge_voice: $('setEdgeVoice').value,
+    piper_voice: $('setPiperVoice').value,
+    elevenlabs_api_key: $('setElevenKey').value.trim(),
+    elevenlabs_voice_id: $('setElevenVoice').value.trim(),
+    elevenlabs_model: $('setElevenModel').value,
+    voice_enabled: $('setVoice').checked,
+    auto_start_listening: $('setAuto').checked,
+    minimize_to_tray: $('setTray').checked,
+    autostart: $('setAutostart').checked,
+    ai_provider: $('setAiProvider').value,
+    ollama_url: $('setOllamaUrl').value.trim(),
+    ollama_model: $('setOllamaModel').value.trim(),
+    discord_client_id: $('setDiscord').value.trim()
+  };
+  const res = await invoke('save_settings', payload);
+  if (res && res.ok) {
+    S.config = res.config || S.config;
+    S.voice_enabled = !!S.config.voice_enabled;
+    renderState();
+    closeSettings();
+    addLog('system', 'Настройки сохранены.');
+  } else {
+    addLog('error', 'Не удалось сохранить настройки.');
+  }
+};
+
+// ── Кнопки управления ──
+$('startBtn').onclick = () => invoke('start_listening');
+$('stopBtn').onclick = () => invoke('stop_listening');
+$('voiceBtn').onclick = () => invoke('set_voice', { enabled: !S.voice_enabled });
+$('stopSpeakBtn').onclick = () => invoke('stop_speaking');
+$('hideBtn').onclick = () => invoke('hide_window');
+
+// ── События из Rust ──
+function handleEvent(ev) {
+  const d = ev.data || {};
+  switch (ev.type) {
+    case 'log': addLog(d.sender, d.text); break;
+    case 'status': setStatus(d.text); break;
+    case 'state':
+      S.active = !!d.active; S.ai_mode = !!d.ai_mode; S.listening = !!d.listening;
+      S.speaking = !!d.speaking; S.voice_enabled = !!d.voice_enabled; S.ai_busy = !!d.ai_busy;
+      renderState();
+      break;
+    case 'speaking': S.speaking = !!d.speaking; renderState(); break;
+    case 'system': renderSystem(d); break;
+    case 'music': S.music = d; renderMusic(); break;
+    case 'library':
+      S.library = d.tracks || []; S.scanning = !!d.scanning;
+      renderLibrary();
+      break;
+    case 'library_scan':
+      S.scanning = !!d.scanning;
+      $('libCount').textContent = S.library.length + ' ' + pluralTracks(S.library.length) + (S.scanning ? ' · сканирование…' : '');
+      break;
+    case 'notes':
+      S.notes = d || { notes: [], todos: [] };
+      renderNotes();
+      break;
+    case 'config':
+      S.config = d || S.config;
+      if ($('settingsModal').classList.contains('open')) renderFolders();
+      break;
+    case 'discord': S.discord = d.status || 'disabled'; renderDiscordChip(); break;
+    case 'open_settings': openSettings(); break;
+    default: break;
+  }
+}
+
+// ── Старт ──
+async function init() {
+  renderQuick();
+  renderState();
+  renderMusic();
+  renderLibrary();
+  renderNotes();
+  const res = await invoke('init');
+  if (!res || !res.ok) {
+    addLog('error', 'Не удалось инициализировать приложение.');
+    return;
+  }
+  S.config = res.config || S.config;
+  S.library = res.library || [];
+  S.notes = res.notes || S.notes;
+  const st = res.state || {};
+  S.active = !!st.active; S.ai_mode = !!st.ai_mode; S.listening = !!st.listening;
+  S.speaking = !!st.speaking; S.voice_enabled = !!st.voice_enabled; S.ai_busy = !!st.ai_busy;
+  S.music = res.music || {};
+  renderState();
+  renderMusic();
+  renderLibrary();
+  renderNotes();
+  addLog('system', 'J.A.R.V.I.S. v' + (res.version || '') + ' by Heyxi готов к работе. Введите команду или нажмите «Запустить».');
+}
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
